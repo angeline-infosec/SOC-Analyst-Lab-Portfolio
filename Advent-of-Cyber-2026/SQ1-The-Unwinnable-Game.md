@@ -10,7 +10,7 @@ This room is easy in terms of exploit difficulty, nothing here needs exploit dev
 
 ## Recon
 
-Started the machine, waited for it to boot, grabbed the IP and ran a version scan:
+I started the machine and waited for it to boot. Once it fully booted, I grabbed the IP and ran a nmap scan:
 
 ```
 nmap -sCV 10.48.134.136
@@ -18,19 +18,21 @@ nmap -sCV 10.48.134.136
 
 `-sC` runs nmap's default scripts and `-sV` grabs service and version info, so one scan tells me what's open and what's likely running on it.
 
-```
-22/tcp    open  ssh     OpenSSH 9.6p1 Ubuntu
-31337/tcp open  http    Werkzeug httpd 3.1.9 (Python 3.12.3)
-_http-title: Cypher Creek Ransom Portal
-```
+<img width="782" height="278" alt="image" src="https://github.com/user-attachments/assets/3dfa7113-0480-4355-9ddc-8074dead0843" />
 
-SSH and a Flask/Werkzeug web app titled "Cypher Creek Ransom Portal." SSH is locked behind a password for now, so I started with the web app.
+
+Then the scan result shows SSH and a Flask/Werkzeug web app titled "Cypher Creek Ransom Portal." SSH needs a password, so I started with the web app.
 
 ## Flag 1: The game is rigged, so don't play it
 
+<img width="820" height="723" alt="image" src="https://github.com/user-attachments/assets/a8a58cb0-e6a0-4092-8915-d2bc57e02934" />
+
+
 The portal is a whack-a-mole game, click the Yeti before he disappears. The reaction window shrinks every round (`Math.pow(0.75, round - 1)`), so it is built to be unwinnable by playing normally.
 
-Viewing the page source linked two scripts, `/static/sha256.js` and `/static/game.js`. The second one is where the game actually decides whether you won:
+Nothing else was on the webpage, which made me browse the page source and I found 2 scripts linked, `/static/sha256.js` and `/static/game.js`. The second one is where the game actually decides whether you won:
+
+<img width="901" height="805" alt="image" src="https://github.com/user-attachments/assets/0f8141ac-0f74-40c3-aa25-fe56889dbe59" />
 
 ```js
 const SCORE_SECRET = "yeti-loves-round-numbers";
@@ -53,10 +55,17 @@ fetch("/api/score", {
   })
 }).then(r => r.json()).then(console.log)
 ```
+<img width="1327" height="225" alt="image" src="https://github.com/user-attachments/assets/23bd13bd-db93-43d2-9754-36a35fb7f91f" />
 
-I used `100` because the secret's own wording, "yeti-loves-round-numbers," was a hint about what score would pass. It worked: `won: true`. The real game redirects to `/vault` on a win, but since I called the API directly that redirect never fired, so I opened `/vault` myself.
+<img width="1258" height="243" alt="image" src="https://github.com/user-attachments/assets/91e51c26-eddc-45c4-b564-cc4e21410c7a" />
 
-**Flag:** `THM{never_trust_a_client_side_scoreboard}` (hide)
+
+I used `100` because the secret's own wording, "yeti-loves-round-numbers," was a hint about what score would pass and it worked: `won: true`. The real game redirects to `/vault` on a win, but since I called the API directly, that redirect never fired, so I opened `/vault` myself.
+
+<img width="730" height="391" alt="image" src="https://github.com/user-attachments/assets/1d0c97bd-449c-4e70-bebd-0a56be036702" />
+
+
+**Flag:** `THM{********************}`
 
 ## Flag 2: Command injection gets a foothold
 
@@ -70,13 +79,19 @@ test && id
 
 `&&` runs the second command only if the first succeeds, and since I don't control the first part, I just needed `test` to fail cleanly, which it did. The response came back with `uid=1001(relay) gid=1001(relay) groups=1001(relay)`, confirming the injection and that I was running as `relay`.
 
+<img width="456" height="288" alt="image" src="https://github.com/user-attachments/assets/3e41057c-c1c5-4f84-af80-e3cd4d8f4242" />
+
+
 From there I listed relay's home directory and read the flag:
 
 ```
 test && cat /home/relay/user.txt
 ```
 
-**Flag:** `THM{the_stream_gives_up_its_files}` (hide)
+<img width="1167" height="138" alt="image" src="https://github.com/user-attachments/assets/46f8a242-f150-4aa1-aabb-67cb6553352e" />
+
+
+**Flag:** `THM{********************}` 
 
 ## Flag 3: The relay left notes to itself
 
@@ -86,13 +101,19 @@ test && cat /home/relay/user.txt
 test && cat /home/relay/.bash_history
 ```
 
+<img width="1178" height="335" alt="image" src="https://github.com/user-attachments/assets/be74985e-624e-4588-ba53-7b6fd61b5d23" />
+
+
 It showed relay's own earlier session: poking around `/opt/cypher-stream`, running `keygen.py` twice, reading `flag_enum.txt`, then trying `su operator`. That's the whole rest of the path, laid out by the account that had already been here.
 
 ```
 test && cat /opt/cypher-stream/flag_enum.txt
 ```
 
-**Flag:** `THM{the_key_was_hiding_in_the_comments}` (hide)
+<img width="1222" height="123" alt="image" src="https://github.com/user-attachments/assets/73de4e5e-f744-493a-916f-0f8c29b0857f" />
+
+
+**Flag:** `THM{*********************}` 
 
 ## Flag 4: The same recipe, every time
 
@@ -101,12 +122,13 @@ Listing `/opt/cypher-stream` showed `keygen.py`, `recover.sh` (the script behind
 ```
 test && python3 /opt/cypher-stream/keygen.py
 ```
+<img width="597" height="155" alt="image" src="https://github.com/user-attachments/assets/b849a27e-539c-4ef6-927c-f80b782c6812" />
 
 That printed `88986b5ea2e6d9c5`, the operator password.
 
 This flag wasn't sitting in a file. The question's answer box gave a length-matched format hint, and counting the letters in the question's own wording, "the same recipe, every time," matched that pattern exactly.
 
-**Flag:** `THM{same_recipe_every_time}` (hide)
+**Flag:** `THM{same_recipe_every_time}` 
 
 ## Flag 5: Who really runs the relay
 
@@ -130,7 +152,9 @@ test && echo '88986b5ea2e6d9c5' | su operator -c "echo 'cat /root/root.txt > /tm
 test && cat /tmp/flag.txt
 ```
 
-**Flag:** `THM{the_yeti_trusted_too_soon}` (hide)
+<img width="810" height="151" alt="image" src="https://github.com/user-attachments/assets/80e7d258-e569-4a16-88f5-95212a5cc103" />
+
+**Flag:** `THM{********************}` 
 
 ## What this room was actually about
 
