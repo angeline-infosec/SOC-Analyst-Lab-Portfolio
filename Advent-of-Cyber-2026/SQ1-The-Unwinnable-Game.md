@@ -117,7 +117,16 @@ test && cat /opt/cypher-stream/flag_enum.txt
 
 ## Flag 4: The same recipe, every time
 
-Listing `/opt/cypher-stream` showed `keygen.py`, `recover.sh` (the script behind the vulnerable endpoint), `relay-maintenance-runner.py`, and a `queue` folder. Reading `keygen.py` explained itself in its own docstring: it regenerates the `operator` account's password from the box's hostname plus a fixed salt, deterministically, so the same password comes out every time it's run, by design, instead of being stored anywhere.
+Listing `/opt/cypher-stream` showed `keygen.py`, `recover.sh` (the script behind the vulnerable endpoint), `relay-maintenance-runner.py`, and a `queue` folder. 
+
+Keygen.py:
+<img width="616" height="477" alt="image" src="https://github.com/user-attachments/assets/178a4934-8809-4ce5-86da-75900236b8a7" />
+
+recover.sh:
+<img width="590" height="497" alt="image" src="https://github.com/user-attachments/assets/361d7439-8951-4fc1-950e-12831c98cbcd" />
+
+
+Reading `keygen.py` explained itself in its own docstring: it regenerates the `operator` account's password from the box's hostname plus a fixed salt, deterministically, so the same password comes out every time it's run, by design, instead of being stored anywhere.
 
 ```
 test && python3 /opt/cypher-stream/keygen.py
