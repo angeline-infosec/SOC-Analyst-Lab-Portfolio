@@ -211,3 +211,38 @@ What code was the Yeti hiding in his tape?
 - Run unknown programs inside a VM. This one was a game, but I could not know that before running it.
 - A tool or an AI can get you through a hard step, but you should check the result yourself. Here the room accepted the code.
 - Because the code was reached by exact search, it is the only arrangement the rules allow. This point is my own inference from the search result.
+
+
+## Q&A
+
+1. Where can data hide in an MP4 file, and why?
+   
+An MP4 is built from boxes, each starting with a size and a type, and a player skips the boxes it doesn't need. Apple's QuickTime File Format documentation says free boxes only mark unused space and a player may safely skip them. So anything stored in one stays invisible during playback. I used Apple's documentation because MP4 boxes follow the same layout, and I did not check the MP4 standard itself.
+
+3. How did you decide to look at the file's structure and not at the picture?
+   
+I started with the cheap checks. exiftool, ffprobe and a strings search for the flag format all found nothing. The rhyme said to look deep within, which suggested the file's structure and not what it shows on screen. I did not check the audio spectrogram or the individual frames, so I can't say whether anything is there.
+
+4. How did you find the hidden data?
+   
+I wrote a short Python script that lists every top-level box with its offset and size. The first free box was 8 bytes, which is only a header. The last one was 7487 bytes and sat after the video data. That was the part of the file I couldn't explain, so I extracted it.
+
+5. What does 7f454c46 mean?
+   
+The first four bytes of an ELF file are 0x7f, E, L, F, as the elf(5) man page says. ELF is the Linux program format, so the hex string was the start of a program written out as text.
+
+6. Why did changing 64 bytes turn a video into a program?
+   
+The ELF header always sits at the very start of the file, and Linux identifies a program by it. After I overwrote the first 64 bytes, the file command reported an ELF 64-bit executable. The change decided how the file was identified, while the rest of the bytes stayed as they were.
+
+7. Did you check the program before you ran it?
+   
+No. I ran it inside my Kali VM so it could not touch my main computer, but I did not analyse it first. A public walkthrough I found said it only uses terminal and basic system calls, but I couldn't verify that and it is a secondary source. Next time I would inspect an unknown binary before running it, even in a VM.
+
+8. How could a defender spot something like this?
+   
+In my view, a defender could list a media file's boxes and flag anything unexpected, such as a large free box or data after the main media box. They could also compare what a file claims to be with what it is, and check that the file size is accounted for. These are my own suggestions and not from the room.
+
+9. Where did you use AI, and how did you verify the result?
+   
+I used an AI assistant for the puzzle step. It read the room layout from my screenshot and searched every crate push to find the one arrangement that satisfies the rules. I did the file analysis myself. I verified the result by submitting it, and the room accepted it. I understand what the search does, but I didn't write or run it.
