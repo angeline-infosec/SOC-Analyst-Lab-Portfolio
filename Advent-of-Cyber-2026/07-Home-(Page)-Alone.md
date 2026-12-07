@@ -23,6 +23,9 @@ The email probably ahd two objectives. To leave the town undefended with McSkidy
 
 I clicked View Site and a tool called "How Websites Really Work" opened with three tabs:
 
+<img width="638" height="627" alt="image" src="https://github.com/user-attachments/assets/53b5369a-b73c-4e4d-874b-f7232a37aaa7" />
+
+
 | Tab | What it shows |
 |---|---|
 | The Site | The page a victim sees, a festive HR portal quietly harvesting credentials |
