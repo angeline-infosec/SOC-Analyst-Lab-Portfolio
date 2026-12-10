@@ -17,16 +17,16 @@ An email offering a fully paid December off landed in every inbox in Wareville a
 
 There was no AttackBox or VM to start for this room, everything runs in the Split view browser. I clicked on View Site, and it opened the Bank of Wareville Admin Portal, marked as Authorised Personnel Only. It has a username field, a password field, a Log In button and a Query Preview panel underneath that shows the SQL query being built as you type.
 
-
+<img width="653" height="723" alt="image" src="https://github.com/user-attachments/assets/7d2337db-3bdb-4c66-b469-cb912b77ebf9" />
 
 
 ## Task 2: Breaking In
 
 ### What an authentication bypass is
 
-Almost every serious application puts a login in front of the good stuff, like admin panels, customer records and payment systems. An authentication bypass is any trick that gets an attacker through that login without valid credentials. It is one of the first things attackers reach for because one successful bypass often lands them straight in an admin account. Broken authentication has its own place in the [OWASP Top 10](https://owasp.org/Top10/A07_2021-Identification_and_Authentication_Failures/).
+Most apps use a login to guard sensitive areas like admin panels, customer data, and payments. An authentication bypass lets an attacker slip past that login without a real username or password. It is one of the first things attackers try because one successful bypass often lands them straight in an admin account. Broken authentication has its own place in the [OWASP Top 10](https://owasp.org/Top10/A07_2021-Identification_and_Authentication_Failures/).
 
-The room lists a few classic ways to do it:
+The room lists a few ways to do it:
 
 - **Default or weak credentials:** leftover accounts like `admin` / `admin` that nobody changed.
 - **Logic flaws:** browsing straight to a page that never checks whether you logged in, or tampering with a value like `isAdmin=false` on its way to the server.
@@ -59,17 +59,17 @@ Broken down piece by piece:
 
 The query no longer asks for the user whose username and password both match. It now matches every row in the table, the app sees rows come back, assumes the login worked and lets you in.
 
-<img for the SQL injection diagram showing the intended login query next to the injected one>
+<img width="600" height="700" alt="image" src="https://github.com/user-attachments/assets/cb137e8b-f2ee-46c6-98d0-c0b1efb65268" />
 
-I have covered the other types of SQL injection (union-based, blind, time-based and out-of-band) in my earlier notes, so this room is the simplest case of the same idea:
+I have covered the other types of SQL injection (union-based, blind, time-based and out-of-band) in my earlier notes, so this room is the simplest case of the same:
 
-- [SQL Injection Introduction](https://tryhackme.com/room/sqlinjectionintroduction) (theory and payload cheat sheet): [my notes](NOTES-LINK)
-- [SQL Injection Lab write-up](https://github.com/angeline-infosec/notes/blob/main/Web/SQL-Injection-Lab.md) (second-order injection, UPDATE statements, blind injection with sqlmap)
-- [SQL Injection practical labs](https://github.com/angeline-infosec/notes/blob/main/Web/SQL-Injection-Practical.md) (union, authentication bypass, boolean and time-based levels)
+- [SQL Injection Introduction](https://github.com/angeline-infosec/offensive-techniques-red-team-labs/blob/main/SQL-Injection/SQL-Injection.md) (theory and payload cheat sheet): [my notes](NOTES-LINK)
+- [SQL Injection Lab write-up](https://github.com/angeline-infosec/offensive-techniques-red-team-labs/blob/main/SQL-Injection/SQL-Injection-Lab.md) (second-order injection, UPDATE statements, blind injection with sqlmap)
+- [SQL Injection practical lab](https://github.com/angeline-infosec/notes/blob/main/Web/SQL-Injection-Practical.md) (union, authentication bypass, boolean and time-based levels)
 
 ### Picking the lock
 
-The Query Preview panel shows exactly how my input gets concatenated into the query, so I started by typing ordinary text into both fields and watching where it landed. It sits inside single quotes, and nothing stops me from closing those quotes myself.
+The Query Preview panel shows how my input gets chained into the query, so I started by typing ordinary text into both fields and watching where it landed. It sits inside single quotes, and nothing stops me from closing those quotes myself.
 
 Since this is the most basic kind of SQL injection, I tried the simplest payload. I entered my own username, `mcskidy`, and used `' OR 1=1` as the password. The preview then showed:
 
@@ -77,29 +77,24 @@ Since this is the most basic kind of SQL injection, I tried the simplest payload
 SELECT * FROM users WHERE username = 'mcskidy' AND password = '' OR 1=1';
 ```
 
-<img for the Query Preview showing the payload highlighted in the password field>
+<img width="570" height="261" alt="image" src="https://github.com/user-attachments/assets/a2941b57-d56a-48b2-886a-1e18a4d71184" />
 
 In SQL, `AND` is evaluated before `OR`, so this reads as `(username = 'mcskidy' AND password = '') OR 1=1`. I do not know the password, so the first half is false, but `1=1` is always true, which makes the whole condition true for every row. That is why the login accepted it.
 
-One thing I noticed is the leftover `'` after `1=1` in the preview. On a real database that would normally cause a syntax error, so I think the preview is only a display and the real query on the server is built differently. This is my own observation and I have not confirmed it. The room's own example uses the `--` comment in the username field instead, which avoids the leftover quote.
+One thing I noticed is the leftover `'` after `1=1` in the preview. On a real database that would normally cause a syntax error, so I think the preview is only a display and the real query on the server is built differently. This is my observation, and I haven't confirmed it. The room's own example uses the `--` comment in the username field instead, which avoids the leftover quote.
 
 The portal opened onto the admin dashboard with the message "Authentication bypassed! You're in, McSkidy" and the flag.
 
-<img for the Access Granted page with the flag>
+<img width="932" height="597" alt="image" src="https://github.com/user-attachments/assets/d5da2dfa-dc81-4f35-8bc3-640c808290b3" />
 
-**Flag:** `THM{SN34K3D_P45T_TH3_FR0NT_D00R}` (hide)
 
 ### What was behind the login
 
 The dashboard also had the GET Bandits' Operation Files, a log of the endpoints the crew has been hitting across Wareville:
 
-| Date | Target | Method | Status |
-|---|---|---|---|
-| 2026-12-03 | Town Hall Records | SQLi (login) | Success |
-| 2026-12-05 | TBFC HR Portal | SQLi (search) | Success |
-| 2026-12-08 | Bank of Wareville | SQLi (login) | Attempted |
 
-<img for the GET Bandits Operation Files table>
+<img width="863" height="467" alt="image" src="https://github.com/user-attachments/assets/340cd3b3-a7dc-42dd-8f22-6029050ffab1" />
+
 
 Two of the three targets were hit through a login and one through a search box, so the Bandits go after any input that reaches a database. The room describes their methods as crude but effective, and my bypass took one attempt, so I agree with that.
 
@@ -123,7 +118,7 @@ cursor.execute(query, (username, password))
 
 The vulnerable version concatenates user input directly into the query string, so the database cannot tell my input apart from the query itself. The secure version uses parameterised queries (also called prepared statements). The query structure is fixed first and the input is passed in separately, so it is always treated as data and never as SQL. With that in place, `' OR 1=1 --` would just be stored as a very odd username. More detail is in the [OWASP SQL Injection Prevention Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/SQL_Injection_Prevention_Cheat_Sheet.html).
 
-<img for the How to Fix This section with the vulnerable and secure code>
+<img width="860" height="708" alt="image" src="https://github.com/user-attachments/assets/c00fd4e2-73ce-49fd-985a-8a8af229ea13" />
 
 ## Payloads
 
