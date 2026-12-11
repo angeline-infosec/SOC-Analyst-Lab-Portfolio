@@ -30,6 +30,7 @@ Agents can cause real damage without a single failed call, because they use acco
 |-----|----------|------------|
 | [Agentic Security Monitoring](https://github.com/angeline-infosec/SOC-Analyst-Lab-Portfolio/blob/main/AI-Agent-Security/Agentic%20Security%20Monitoring.md) | TryHackMe | AI agent audit logs, baselining, drift, missing records, controls, and incident investigation |
 | [Agentory](https://github.com/angeline-infosec/SOC-Analyst-Lab-Portfolio/blob/main/AI-Agent-Security/Agentory.md) | TryHackMe | Agent exposure review from configuration, untrusted text, queue and memory trust, and switched-off controls |
+| [TryHackMe: Sched-yule Conflict](https://github.com/angeline-infosec/SOC-Analyst-Lab-Portfolio/blob/main/AI-Agent-Security/Prompt%20Injection%3A%20Sched-yule%20conflict.md) | TryHackMe | Prompt injection against an autonomous AI agent.
 
 The two labs use the same fictional company, TryTrainMe, and I recommend reading them in this order: monitoring first, then exposure. Agentory builds on the records and controls the first lab introduces.
 
