@@ -1,7 +1,5 @@
 # [Neighbourhood Watch](https://tryhackme.com/room/socfundamentals-aoc2026-ta70kvk9k1) - TryHackMe
 
-# [Neighbourhood Watch](ADD-ROOM-LINK-HERE) - TryHackMe
-
 **Platform:** ![TryHackMe](https://img.shields.io/badge/TryHackMe-1abc9c?style=flat-square) | **Event:** Advent of Cyber 2026 | **Topic:** SOC, SIEM, log sources, alert triage and escalation
 
 ## Scenario
@@ -24,9 +22,9 @@ Wareville has gone dark, but McSkidy's SOC is still online on its backup generat
 
 A network connects devices so they can exchange information. Every time one device talks to another, the record has two ends that matter. The **source** is where the activity started and the **destination** is where it was going.
 
-I opened Wareville Watch from the room and clicked **View Site**, which loaded McSkidy's SOC. The dashboard shows the town's status (power lost), the analyst on shift, a live count of the records collected so far, and a reference map of the town where the bank, hospital and school show no signal.
+I clicked **View Site** and opened Wareville Watch from the room, which loaded McSkidy's SOC. The dashboard shows the town's status (power lost), the analyst on shift, a live count of the records collected so far, and a reference map of the town where the bank, hospital and school show no signal.
 
-<img for the Wareville Watch SOC dashboard with the "The town goes dark" header>
+<img width="923" height="882" alt="image" src="https://github.com/user-attachments/assets/54d41aaa-4e66-42a2-8f3a-0a976476152a" />
 
 Below the header there is a "How a SIEM works" diagram. Every device in town (the school laptop, the town DNS server, the bank server, a Linux host, the hospital workstation and the grid controller) sends its records inward to one SIEM in the middle.
 
@@ -41,11 +39,11 @@ Destination:  school.wareville.local
 Action:       Allowed
 ```
 
-<img for checkpoint 1 of 5, the normal event record with the two questions>
+<img width="873" height="587" alt="image" src="https://github.com/user-attachments/assets/0c67a787-6d06-4b80-bc9a-82f66a735cee" />
 
 As a plain sentence, this says that at 08:02 the laptop connected to the school website and the connection was allowed. The `Action` field is the decision made by whatever sat in the connection's path, in this case a firewall that checked the connection against its rules. A connection that a firewall rule stops would show `Blocked` instead.
 
-<img for the Source, Action and Destination diagram showing the school laptop, the firewall and the school website>
+<img width="1568" height="355" alt="image" src="https://github.com/user-attachments/assets/8a4ef23a-8ce9-4436-ae2f-fa9f6e042548" />
 
 This record is normal activity. The point of reading it first is to know what normal looks like, so that an odd record later in the night stands out.
 
@@ -79,20 +77,20 @@ Reading each device one by one would defeat the point of a SOC, so the logs are 
 
 Once the logs sit in one place, the SIEM correlates them and runs **detection rules** across them. A rule describes activity worth a person's attention, such as a sensitive system being accessed, sign-ins failing over and over, or a device reaching out to a destination it should not. When a rule matches, the SIEM raises an alert.
 
-<img for the diagram of host and network sources flowing into the SIEM (log collection, detection rules, alert raised)>
+<img width="1300" height="572" alt="image" src="https://github.com/user-attachments/assets/d9c82a6d-5e11-4ccb-8096-36967dc96565" />
 
 The vocabulary the rest of the room uses:
 
 - An **alert** is a signal that a rule has flagged selected activity for a person to check.
 - An **incident** is a security problem that has been confirmed and needs handling.
 
-The order matters. Activity happens as events, a rule can promote selected events into an alert, and only investigation can turn an alert into a confirmed incident. An alert is always a question and never a verdict.
+The order matters. **Activity happens as events, a rule can promote selected events into an alert, and only investigation can turn an alert into a confirmed incident. An alert is always a question and never a verdict.**
 
 ## Task 3: From Events to Alerts
 
-Each stage is narrower than the one before it, and something has to justify the step up. A detection rule turns an event into an alert, and an analyst turns an alert into either an incident or a closed case. One alert can be based on a single event or on a pattern across several.
+Each stage is narrower than the last, and something has to justify the step up. A detection rule turns an event into an alert, and an analyst turns an alert into either an incident or a closed case. One alert can be based on a single event or on a pattern across several.
 
-<img for the Event, Alert and Incident diagram showing the detection rule and analyst judgement steps>
+<img width="1568" height="348" alt="image" src="https://github.com/user-attachments/assets/e396b5d6-fbbf-48c7-a2c6-9c04263bb92a" />
 
 I opened the **Alert queue** checkpoint, which had a warning about McSkidy's generator:
 
@@ -103,11 +101,9 @@ Destination:  HOUSE-GENERATOR
 Alert:        Generator controller accessed
 ```
 
-<img for checkpoint 2 of 5, the generator alert with the maintenance schedule>
-
 Read on its own, "Generator controller accessed" sounds alarming. Before reacting, I checked the context the console gave me, which was the maintenance schedule. The time, source and destination all matched the planned daily status check, so I closed the alert as expected activity.
 
-The event was real and the rule was right to flag it, but the context showed it was routine. The answer came from the schedule and not from the alert title. Closing an alert with a stated reason is a result in its own right, and it is exactly what the next shift needs to see.
+The event was real and the rule was right to flag it, but the context showed it was routine. The answer came from the schedule, not the alert title. Closing an alert with a stated reason is a result in its own right, and it is exactly what the next shift needs to see.
 
 ## Task 4: Investigating the Blackout
 
@@ -132,8 +128,6 @@ I clicked **Investigate the blackout alert** and the **Investigation** checkpoin
 | 08:13 | GRID-TRAIN-01 | 10.10.24.19 | Allowed (three connections) |
 | 08:14 | GRID-TRAIN-01 | soc.wareville.local | Controller stopped sending its heartbeat |
 
-<img for checkpoint 3 of 5, the event timeline with the Pin buttons and the known context panel>
-
 The console also lists the destinations the grid controller is approved to reach, and the known maintenance for the shift (only the generator check, with nothing listed for the grid).
 
 I worked through it the way an analyst would, comparing each destination with the approved list and then looking at what happened next.
@@ -145,7 +139,7 @@ I worked through it the way an analyst would, comparing each destination with th
 
 I pinned the repeated connection to the unapproved destination and the heartbeat stopping right after it as the two pieces of evidence.
 
-<img for the timeline diagram showing the two pinned events and McSkidy's three options>
+<img width="1300" height="618" alt="image" src="https://github.com/user-attachments/assets/47c069cb-bb36-4c0d-bb1e-1d04b640be14" />
 
 ### Deciding what to do
 
@@ -168,13 +162,14 @@ A good hand-off keeps two things apart.
 
 That gap is the difference between a lead and a confirmed incident.
 
-<img for the diagram comparing "What we have: a lead" with "Not proven yet: a confirmed incident">
+<img width="1568" height="634" alt="image" src="https://github.com/user-attachments/assets/9bd3a9fe-6186-4fd9-bb3a-346e34f384e7" />
 
 ### Building the hand-off
 
 In the **Hand-off** checkpoint I filled in the three parts of the note (the affected asset, the useful observation and the next action) and submitted it:
 
-<img for checkpoint 4 of 5, the completed analyst hand-off form for Case W-1315>
+<img width="867" height="713" alt="image" src="https://github.com/user-attachments/assets/541e9b40-3934-4a65-b7e0-913bc81bac35" />
+
 
 > GRID-TRAIN-01 contacted an unapproved destination three times before its heartbeat stopped. Escalate the alert for further investigation.
 
@@ -182,11 +177,8 @@ The note does not claim that this activity caused the wider Wareville blackout, 
 
 Once the hand-off was submitted, the console closed the case and showed how the shift narrowed the records down: thousands of collected records became four timeline events worth reading, then two worth pinning, and one alert worth another analyst's time.
 
-<img for checkpoint 5 of 5, the case hand-off complete summary (hide the flag before uploading)>
+<img width="1278" height="952" alt="image" src="https://github.com/user-attachments/assets/42b2910b-d9ff-4af0-b516-d37dd4c19b0c" />
 
-### What's next
-
-The room points to these free rooms for going further: SOC Fundamentals, Introduction to SIEM, Intro to Logs and SOC L1 Alert Triage.
 
 ## Key Takeaways
 
