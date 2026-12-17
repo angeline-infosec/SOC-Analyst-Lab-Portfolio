@@ -1,7 +1,5 @@
 # [Unwrap the Evidence](https://tryhackme.com/room/digitalforensics-aoc2026-0hl4xr6ed8) - TryHackMe
 
-# [Unwrap the Evidence](https://tryhackme.com/room/REPLACE-WITH-ROOM-LINK) - TryHackMe
-
 **Platform:** ![TryHackMe](https://img.shields.io/badge/TryHackMe-1abc9c?style=flat-square) | **Event:** Advent of Cyber 2026 | **Topic:** Digital forensics, magic bytes, file metadata and hidden data
 
 ## Scenario
@@ -64,14 +62,15 @@ ubuntu@tryhackme:~/Desktop$ file grid_dump
 grid_dump: data
 ```
 
-<img for file grid_dump showing the type as data>
+<img width="760" height="280" alt="image" src="https://github.com/user-attachments/assets/eb4cb24d-1f2e-4ba8-85dd-b3d3b09a8c32" />
+
 
 ```shell-session
 ubuntu@tryhackme:~/Desktop$ file mate-terminal.desktop
 mate-terminal.desktop: a xdg-open script, ASCII text executable
 ```
 
-<img for file mate-terminal.desktop showing a proper description>
+<img width="855" height="307" alt="image" src="https://github.com/user-attachments/assets/0b9d2453-6fa2-45f8-8623-83a84cf6021f" />
 
 `data` is the system's way of saying it has no idea what the file is. That makes sense when I compare it with the second file, which has a proper, sensible description. It confirmed that `grid_dump` had been tampered with.
 
@@ -91,7 +90,8 @@ Running the plain `xxd grid_dump` showed me something I did not expect at the ve
 00092b40: 740a                                     t.
 ```
 
-<img for the end of the xxd output showing the vault key note>
+<img width="907" height="125" alt="image" src="https://github.com/user-attachments/assets/dac64074-4cf3-4e78-a9a0-dd614e81c6bd" />
+
 
 That reads **GETBandits note: vault key is bl4ck0ut**, a vault key in plaintext. I kept it in mind because it looked like something I would need later.
 
@@ -103,7 +103,8 @@ ubuntu@tryhackme:~/Desktop$ xxd grid_dump | head -2
 00000010: 0000 0000 ffe1 0136 4578 6966 0000 4d4d  .......6Exif..MM
 ```
 
-<img for xxd grid_dump | head -2>
+<img width="938" height="77" alt="image" src="https://github.com/user-attachments/assets/f48f3439-15e1-482a-9f6c-47d6e3642db0" />
+
 
 The first bytes were `00 00 00`, so the start of the signature had obviously been wiped and there was nothing left to match against the table. That meant I had to use the readable marker instead. On the right-hand side I could see **JFIF** and **Exif**, which in the table belong to a **JPEG image**, whose signature is `FF D8 FF`.
 
@@ -112,14 +113,16 @@ The first bytes were `00 00 00`, so the start of the signature had obviously bee
 Now that I knew it was a JPEG, I repaired it with `hexedit`, a hex editor that lets you view and change individual bytes of a file.
 
 ```shell-session
-ubuntu@tryhackme:~/Desktop$ hexedit grid_dump
+ubuntu@tryhackme:~/Desktop$ hexedit grid_dump 
 ```
+
 
 The tip from the room is that the cursor starts on the very first byte. You use the arrow keys to move to the byte you want to change and simply type the new hex value over it. When you are done, press Ctrl + X to exit and Y to save, or Ctrl + C to leave without saving.
 
 I typed `FF D8 FF` over the first three bytes. The fourth byte, `E0`, was already correct, so the start of the file became `FF D8 FF E0`, which is exactly how a JFIF JPEG begins. Then I pressed Ctrl + X and Y to save.
 
-<img for hexedit showing FF D8 FF E0 at the start of the file>
+<img width="807" height="40" alt="image" src="https://github.com/user-attachments/assets/182f2d2b-7e0f-4dc2-98af-d713ee21b4ca" />
+
 
 To check the repair, I ran `file` again:
 
@@ -128,11 +131,13 @@ ubuntu@tryhackme:~/Desktop$ file grid_dump
 grid_dump: JPEG image data, JFIF standard 1.01, aspect ratio, density 0x0, segment length 16, Exif Standard: [TIFF image data, big-endian, direntries=6, xresolution=86, yresolution=94, resolutionunit=1, GPS-Data], baseline, precision 8, 1200x924, components 3
 ```
 
-<img for file grid_dump after the repair>
+<img width="950" height="168" alt="image" src="https://github.com/user-attachments/assets/aa4cd7c3-e746-4b48-9ccd-31d049af482f" />
+
 
 The file was recognised again. I closed the terminal and opened the image. It showed a picture of a power plant with a red label across the bottom, and its properties panel was available too.
 
-<img for the repaired image showing the power plant and OPERATION-BLACKOUT>
+<img width="951" height="752" alt="image" src="https://github.com/user-attachments/assets/6c6ba575-3c95-41e3-9824-246aba16cedf" />
+
 
 ### Answers
 
@@ -159,11 +164,13 @@ I first ran `exiftool grid_dump` against the repaired file to see everything.
 ubuntu@tryhackme:~/Desktop$ exiftool grid_dump
 ```
 
-<img for the full exiftool output on grid_dump>
+<img width="942" height="631" alt="image" src="https://github.com/user-attachments/assets/0c0b79dd-9e92-42a2-b3e2-7540f82eeb37" />
+
 
 The image properties window had already shown me GPS data when I opened the picture, so I had seen the location before running the command.
 
-<img for the GPS data in the image properties window>
+<img width="485" height="513" alt="image" src="https://github.com/user-attachments/assets/ce0e8a2b-e7c3-407a-99b6-6c60f064cad0" />
+
 
 Then I narrowed it down to only what I needed, the date and time the bandits struck and where they were:
 
@@ -173,6 +180,7 @@ Date/Time Original              : 2026:12:15 03:47:22
 GPS Position                    : 51 deg 30' 26.64" N, 0 deg 7' 40.08" W
 ```
 
+
 To get coordinates I could paste into a map, I asked for decimal form:
 
 ```shell-session
@@ -180,11 +188,13 @@ ubuntu@tryhackme:~/Desktop$ exiftool -c "%.6f" -GPSPosition grid_dump
 GPS Position                    : 51.507400 N, 0.127800 W
 ```
 
-<img for the filtered exiftool commands and the decimal GPS position>
+<img width="931" height="172" alt="image" src="https://github.com/user-attachments/assets/86dc8709-171d-47e8-8774-4a39454ad8ef" />
+
 
 The longitude is West, so it needs a minus sign, which makes the pair `51.507400, -0.127800`. I pasted that into Google Maps and it dropped a pin on London.
 
-<img for Google Maps showing the pin in London>
+<img width="492" height="610" alt="image" src="https://github.com/user-attachments/assets/71dce919-7b2d-40bc-b0b0-3773ab7e62e5" />
+
 
 ### Answers
 
@@ -203,7 +213,8 @@ The `strings` command scans the raw bytes of a file and prints anything that for
 
 I ran `strings grid_dump` on the evidence. Among the random junk was the same note I had already spotted in `xxd`: **GETBandits note: vault key is bl4ck0ut**. So the vault key can be found with either `xxd` or `strings`, since it was sitting in the raw bytes both times. Next to it was a file name, `orders.txtUT`, which meant a whole file was hidden inside this image.
 
-<img for the strings output showing the vault key and orders.txt>
+<img width="730" height="611" alt="image" src="https://github.com/user-attachments/assets/4c4d2049-e4e0-4def-87ea-8d7f9b6a1592" />
+
 
 ### Confirming it with binwalk
 
@@ -211,16 +222,10 @@ To confirm the hidden file, I used `binwalk`, which searches a file for the sign
 
 ```shell-session
 ubuntu@tryhackme:~/Desktop$ binwalk grid_dump
-
-DECIMAL       HEXADECIMAL     DESCRIPTION
---------------------------------------------------------------------------------
-0             0x0             JPEG image data, JFIF standard 1.01
-30            0x1E            TIFF image data, big-endian, offset of first image directory: 8
-600587        0x92A0B         Zip archive data, encrypted at least v2.0 to extract, compressed size: 86, uncompressed size: 75, name: orders.txt
-600837        0x92B05         End of Zip archive, footer length: 22
 ```
 
-<img for the binwalk output>
+<img width="942" height="301" alt="image" src="https://github.com/user-attachments/assets/74c758d8-e3a4-4d56-beac-30b79336fdcd" />
+
 
 The first line is the JPEG itself. The TIFF line is just part of the photo's own metadata and is nothing hidden. The third line is the important one, a **Zip archive** hiding inside the image, and the thing to remember is that the hidden file is the zip, while `orders.txt` is only the name of the file inside it. The room also says to always trust what `binwalk` reports in the description column.
 
@@ -230,16 +235,13 @@ I tried `unzip grid_dump` straight away and it asked for a password for `orders.
 
 ```shell-session
 ubuntu@tryhackme:~/Desktop$ unzip grid_dump
-Archive:  grid_dump
-warning [grid_dump]:  600587 extra bytes at beginning or within zipfile
-  (attempting to process anyway)
-[grid_dump] orders.txt password:
-  inflating: orders.txt
-ubuntu@tryhackme:~/Desktop$ cat orders.txt
-GET Bandits C2 server: 10.10.13.37 | disable grid lockout to restore power
 ```
 
-<img for unzip with the password and the contents of orders.txt>
+```
+ubuntu@tryhackme:~/Desktop$ cat orders.txt
+```
+
+<img width="961" height="318" alt="image" src="https://github.com/user-attachments/assets/242699f6-c5d7-41b0-921d-bea1b1319e04" />
 
 The warning about extra bytes at the beginning is normal. It is `unzip` noticing the image data in front of the archive. If you would rather give the password up front, the room mentions the `-P` option, like `unzip -P thepassword file.jpg`. Also, a locked archive is a good hint that the password is hidden somewhere nearby, which is exactly what happened here.
 
