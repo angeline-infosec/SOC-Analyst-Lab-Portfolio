@@ -141,12 +141,18 @@ The file was recognised again. I closed the terminal and opened the image. It sh
 
 ### Answers
 
-| Question | Answer |
-|---|---|
-| What does the system report the file type as before repairing it? | `data` |
-| What type of file is the evidence? | `JPEG` |
-| What is the full magic byte signature restored? | `FF D8 FF` |
-| What did the bandits name this operation? | `OPERATION-BLACKOUT` |
+* What does the system report the file type as before repairing it?
+  
+  data
+* What type of file is the evidence?
+
+  JPEG
+* What is the full magic byte signature restored?
+  
+  FF D8 FF
+* What did the bandits name this operation?
+  
+  OPERATION-BLACKOUT
 
 ## Task 3: What the File Remembers
 
@@ -198,10 +204,13 @@ The longitude is West, so it needs a minus sign, which makes the pair `51.507400
 
 ### Answers
 
-| Question | Answer |
-|---|---|
-| What is the original date and time the photo was taken? | `2026:12:15 03:47:22` |
-| Which city do the GPS coordinates point to? | `London` |
+* What is the original date and time the photo was taken?
+
+  2026:12:15 03:47:22
+  
+* Which city do the GPS coordinates point to?
+
+  London
 
 ## Task 4: The Bandits' Hidden Stash
 
@@ -249,12 +258,18 @@ The note gave me the bandits' command and control server and what McSkidy has to
 
 ### Answers
 
-| Question | Answer |
-|---|---|
-| What password was hidden inside the file? | `bl4ck0ut` |
-| According to `binwalk`, what type of file is hidden inside the image? | `zip` |
-| What is the IP address of the GET Bandits' control server? | `10.10.13.37` |
-| What must be disabled to restore the power? | `grid lockout` |
+* What password was hidden inside the file?
+
+  bl4ck0ut
+* According to `binwalk`, what type of file is hidden inside the image?
+  
+  zip
+* What is the IP address of the GET Bandits' control server?
+  
+  10.10.13.37
+* What must be disabled to restore the power?
+  
+  grid lockout
 
 ## How the pieces fit together
 
