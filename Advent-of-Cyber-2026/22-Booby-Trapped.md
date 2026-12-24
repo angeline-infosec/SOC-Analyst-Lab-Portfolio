@@ -1,4 +1,4 @@
-# [Booby Trapped](https://tryhackme.com/room/indirectpromptinjection-aoc2026-rcp8m3ps4g?vccr=1) - TryHackMe
+# [Booby Trapped Invite](https://tryhackme.com/room/indirectpromptinjection-aoc2026-rcp8m3ps4g?vccr=1) - TryHackMe
 
 **Platform:** ![TryHackMe](https://img.shields.io/badge/TryHackMe-1abc9c?style=flat-square) | **Event:** Advent of Cyber 2026 | **Topic:** AI security and indirect prompt injection
 
