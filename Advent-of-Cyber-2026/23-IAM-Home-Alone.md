@@ -200,6 +200,16 @@ Techo got in because his access was far bigger than it needed to be.
 
 The room suggests [Security Principles](https://tryhackme.com/room/securityprinciples) and [Cloud Security Pitfalls](https://tryhackme.com/room/cloudsecuritypitfalls) to learn how to prevent that.
 
+
+### How to prevent this
+
+- Remove temporary users and access keys once they are no longer needed.
+- Give users and roles only the permissions their job needs, including the right to assume other roles.
+- Keep trust policies tight and require MFA before a sensitive role can be assumed.
+- Never leave passwords in text files in a bucket. A service such as AWS Secrets Manager is made for storing them.
+- Keep secrets out of Lambda environment variables too. This function read its password from one, and anyone allowed to view the function's configuration can see those values.
+- Watch CloudTrail for unusual role switching. Reading S3 objects and invoking Lambda functions are data events, which are not logged unless you turn them on.
+
 ## How the pieces fit together
 
 | Step | What it gave me |
